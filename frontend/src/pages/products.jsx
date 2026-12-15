@@ -73,14 +73,57 @@ function Products() {
     fetchProducts(buildFilterUrl({ search: query }));
   };
 
-  const handleApplyFilters = () => {
-    fetchProducts(buildFilterUrl());
-  };
+  // const handleApplyFilters = () => {
+  //   fetchProducts(buildFilterUrl());
+  // };
 
+  const handleApplyFilters = () => {
+  const params = new URLSearchParams();
+
+  if (searchTerm.trim()) {
+    params.set("search", searchTerm.trim());
+  }
+
+  if (category) {
+    params.set("category", category);
+  }
+
+  if (ordering) {
+    params.set("ordering", ordering);
+  }
+
+  if (rating) {
+    params.set("rating", rating);
+  }
+
+  const query = params.toString();
+  const url = query
+    ? `/api/products/?${query}`
+    : "/api/products/";
+
+  fetchProducts(url);
+};
+
+  // const handleCategoryShortcut = (value) => {
+  //   setCategory(value);
+  //   fetchProducts(buildFilterUrl({ category: value }));
+  // };
   const handleCategoryShortcut = (value) => {
-    setCategory(value);
-    fetchProducts(buildFilterUrl({ category: value }));
-  };
+  setCategory(value);
+
+  const params = new URLSearchParams();
+
+  if (searchTerm.trim()) params.set("search", searchTerm.trim());
+  if (value) params.set("category", value);
+  if (ordering) params.set("ordering", ordering);
+  if (rating) params.set("rating", rating);
+
+  const query = params.toString();
+
+  fetchProducts(
+    query ? `/api/products/?${query}` : "/api/products/"
+  );
+};
 
   const handleClearFilters = () => {
     setSearch("");

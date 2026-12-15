@@ -1,14 +1,9 @@
- #from django.shortcuts import render
-
-# Create your views here.
-
-
-
 
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 
@@ -24,34 +19,40 @@ class ProductListView(generics.ListAPIView):
     filter_backends = [
         DjangoFilterBackend,
         SearchFilter,
-        OrderingFilter
+        OrderingFilter,
     ]
 
-    filterset_fields = ['category', 'brand']
-    search_fields = ['title', 'brand']
-    ordering_fields = ['price', 'rating']
+    filterset_fields = ["category", "brand"]
+    search_fields = ["title", "brand"]
+    ordering_fields = ["price", "rating"]
+    ordering = ["id"]
 
     def get_permissions(self):
-        if self.request.query_params.get('is_designer') == 'true':
+        if self.request.query_params.get("is_designer") == "true":
             return [IsAuthenticated()]
+
         return [AllowAny()]
 
     def get_queryset(self):
-        queryset = Product.objects.all().order_by('id')
+        queryset = Product.objects.all()
 
-        if self.request.query_params.get('is_designer') == 'true':
+        # Separate regular products and Designer Line products
+        if self.request.query_params.get("is_designer") == "true":
             queryset = queryset.filter(is_designer=True)
         else:
             queryset = queryset.filter(is_designer=False)
 
-        rating = self.request.query_params.get('rating')
+        # Filter by minimum rating
+        rating = self.request.query_params.get("rating")
+
         if rating:
             try:
-                queryset = queryset.filter(rating__gte=float(rating))
-            except ValueError:
+                rating_value = float(rating)
+                queryset = queryset.filter(rating__gte=rating_value)
+            except (ValueError, TypeError):
                 pass
 
-        return queryset
+        return queryset.order_by("id")
 
 
 class ProductDetailView(generics.RetrieveAPIView):
@@ -66,11 +67,13 @@ class ProductDetailView(generics.RetrieveAPIView):
 
         if product.is_designer and not request.user.is_authenticated:
             from rest_framework.exceptions import NotAuthenticated
+
             raise NotAuthenticated(
-                'Login is required to view this Designer Line product.'
+                "Login is required to view this Designer Line product."
             )
 
         serializer = self.get_serializer(product)
+
         return Response(serializer.data)
 
 
@@ -79,12 +82,11 @@ class CategoryListView(APIView):
 
     def get(self, request):
         categories = [
-            'Men',
-            'Women',
-            'Footwear',
-            'Accessories',
-            'Kids'
+            "Men",
+            "Women",
+            "Footwear",
+            "Accessories",
+            "Kids",
         ]
-        return Response(categories)
 
-    
+        return Response(categories)

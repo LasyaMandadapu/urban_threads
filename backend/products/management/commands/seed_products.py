@@ -1,4 +1,4 @@
-
+import os
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from products.models import Product
@@ -85,10 +85,10 @@ class Command(BaseCommand):
 
         # Create or update seller account
         seller, created = User.objects.get_or_create(
-            username="Priya",
+            username="Lasya",
             defaults={"user_type": "seller"}
         )
-        seller.set_password("secret123")
+        seller.set_password("lasya123")
         seller.user_type = "seller"
         seller.save()
 
