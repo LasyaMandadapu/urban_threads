@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import api from "../api";
-import "./SellerDashboard.css";
+import "./sellerdashboard.css";
 
 function SellerDashboard() {
   const [products, setProducts] = useState([]);
