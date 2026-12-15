@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import api from "../api";
+import "./register.css";
 
 function Register() {
   const navigate = useNavigate();
@@ -21,11 +22,37 @@ function Register() {
   const [error, setError] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setMessage("");
   };
+
+  const passwordStrength = () => {
+    const password = formData.password;
+    if (!password) return 0;
+
+    let score = 0;
+    if (password.length >= 6) score++;
+    if (password.length >= 10) score++;
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+
+    return Math.min(score, 4);
+  };
+
+  const strength = passwordStrength();
+
+  const strengthLabels = ["", "Weak", "Fair", "Good", "Strong"];
+
+  const passwordsMatch =
+    confirmPassword.length > 0 &&
+    formData.password === confirmPassword;
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -48,14 +75,11 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await api.post(
-        "/api/users/register/",
-        {
-          username: formData.username.trim(),
-          email: formData.email.trim(),
-          password: formData.password,
-        }
-      );
+      const response = await api.post("/api/users/register/", {
+        username: formData.username.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
 
       setMessage(
         response.data.message || "Account created successfully!"
@@ -89,189 +113,309 @@ function Register() {
     }
   };
 
-  const inputStyle = {
-    display: "block",
-    width: "100%",
-    boxSizing: "border-box",
-    padding: "12px",
-    marginTop: "8px",
-    marginBottom: "20px",
-    border: "1px solid #ccc",
-    borderRadius: "6px",
-    fontSize: "15px",
-  };
-
   return (
-    <div
-      style={{
-        maxWidth: "420px",
-        margin: "60px auto",
-        padding: "30px",
-        border: "1px solid #ddd",
-        borderRadius: "12px",
-        boxShadow: "0 4px 15px rgba(0,0,0,0.08)",
-        backgroundColor: "white",
-      }}
-    >
-      <h2 style={{ textAlign: "center", marginBottom: "10px" }}>
-        Create Account
-      </h2>
+    <div className="register-page">
 
-      <p style={{ textAlign: "center", color: "#666" }}>
-        Join Urban Threads today!
-      </p>
+      <div className="register-container">
 
-      <form onSubmit={handleRegister}>
-        <label>Username</label>
+        {/* Header */}
+        <header className="register-header">
+          <Link to="/products" className="register-brand">
+            <span className="register-brand-icon">♧</span>
+            <span>
+              Urban <strong>Threads</strong>
+            </span>
+          </Link>
 
-        <input
-          type="text"
-          name="username"
-          placeholder="Enter username"
-          value={formData.username}
-          onChange={handleChange}
-          required
-          autoComplete="username"
-          style={inputStyle}
-        />
+          <div className="register-header-login">
+            <span>Already have an account?</span>
+            <Link to="/login">Login</Link>
+          </div>
+        </header>
 
-        <label>Email Address</label>
+        <div className="register-main">
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Enter email address"
-          value={formData.email}
-          onChange={handleChange}
-          autoComplete="email"
-          style={inputStyle}
-        />
+          {/* Registration Form */}
+          <section className="register-form-section">
 
-        <label>Password</label>
+            <div className="register-title">
+              <span className="register-eyebrow">
+                JOIN OUR COMMUNITY
+              </span>
 
-        <div style={{ display: "flex", marginTop: "8px", marginBottom: "20px" }}>
-          <input
-            type={showPassword ? "text" : "password"}
-            name="password"
-            placeholder="Enter password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-            minLength={6}
-            autoComplete="new-password"
-            style={{
-              ...inputStyle,
-              flex: 1,
-              minWidth: 0,
-              margin: 0,
-              borderRadius: "6px 0 0 6px",
-            }}
-          />
+              <h1>Create Your Account</h1>
 
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            style={{
-              padding: "0 12px",
-              border: "1px solid #ccc",
-              borderLeft: "none",
-              borderRadius: "0 6px 6px 0",
-              cursor: "pointer",
-            }}
-          >
-            {showPassword ? "Hide" : "Show"}
-          </button>
+              <p>
+                Join Urban Threads and start your style journey.
+              </p>
+            </div>
+
+            <form onSubmit={handleRegister} className="register-form">
+
+              {/* Username */}
+              <div className="register-field">
+                <label htmlFor="register-username">
+                  <span>♙</span> Username <b>*</b>
+                </label>
+
+                <div className="register-input-wrapper">
+                  <input
+                    id="register-username"
+                    type="text"
+                    name="username"
+                    placeholder="Enter username"
+                    value={formData.username}
+                    onChange={handleChange}
+                    required
+                    autoComplete="username"
+                    minLength={3}
+                  />
+
+                  {formData.username.trim().length >= 3 && (
+                    <span className="register-valid-icon">✓</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Email */}
+              <div className="register-field">
+                <label htmlFor="register-email">
+                  <span>✉</span> Email Address
+                </label>
+
+                <div className="register-input-wrapper">
+                  <input
+                    id="register-email"
+                    type="email"
+                    name="email"
+                    placeholder="Enter email address"
+                    value={formData.email}
+                    onChange={handleChange}
+                    autoComplete="email"
+                  />
+
+                  {formData.email &&
+                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email) && (
+                      <span className="register-valid-icon">✓</span>
+                    )}
+                </div>
+              </div>
+
+              {/* Password */}
+              <div className="register-field">
+                <label htmlFor="register-password">
+                  <span>♙</span> Password <b>*</b>
+                </label>
+
+                <div className="register-input-wrapper">
+                  <input
+                    id="register-password"
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Create a password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                  />
+
+                  <button
+                    type="button"
+                    className="register-eye-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+
+                {formData.password && (
+                  <div className="password-strength">
+                    <div className="strength-bars">
+                      {[1, 2, 3, 4].map((level) => (
+                        <span
+                          key={level}
+                          className={
+                            level <= strength
+                              ? `strength-active strength-${strength}`
+                              : ""
+                          }
+                        />
+                      ))}
+                    </div>
+
+                    <span className={`strength-label strength-text-${strength}`}>
+                      {strengthLabels[strength]}
+                    </span>
+                  </div>
+                )}
+
+                <small className="register-hint">
+                  Use at least 6 characters for your password.
+                </small>
+              </div>
+
+              {/* Confirm Password */}
+              <div className="register-field">
+                <label htmlFor="register-confirm-password">
+                  <span>♙</span> Confirm Password <b>*</b>
+                </label>
+
+                <div className="register-input-wrapper">
+                  <input
+                    id="register-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm your password"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      setMessage("");
+                    }}
+                    required
+                    autoComplete="new-password"
+                  />
+
+                  <button
+                    type="button"
+                    className="register-eye-btn"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    aria-label={
+                      showConfirmPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showConfirmPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+
+                {confirmPassword && (
+                  <div
+                    className={
+                      passwordsMatch
+                        ? "password-match match-success"
+                        : "password-match match-error"
+                    }
+                  >
+                    {passwordsMatch
+                      ? "✓ Passwords match"
+                      : "✕ Passwords do not match"}
+                  </div>
+                )}
+              </div>
+
+              {/* Feedback */}
+              {message && (
+                <div
+                  className={`register-message ${
+                    error ? "register-error" : "register-success"
+                  }`}
+                  role="alert"
+                >
+                  <span>{error ? "!" : "✓"}</span>
+                  {message}
+                </div>
+              )}
+
+              {/* Submit */}
+              <button
+                type="submit"
+                className="register-submit-btn"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span className="register-spinner"></span>
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    Create Account <span>→</span>
+                  </>
+                )}
+              </button>
+
+              <p className="register-terms">
+                By creating an account, you agree to shop with Urban Threads.
+              </p>
+
+            </form>
+
+            {!error && message && (
+              <button
+                type="button"
+                className="register-login-success-btn"
+                onClick={() => navigate("/login")}
+              >
+                Go to Login →
+              </button>
+            )}
+
+            <div className="register-mobile-login">
+              Already have an account? <Link to="/login">Login</Link>
+            </div>
+
+          </section>
+
+          {/* Right Fashion Showcase */}
+          <aside className="register-showcase">
+
+            <div className="showcase-image"></div>
+
+            <div className="showcase-content">
+              <span className="showcase-eyebrow">
+                THE URBAN THREADS EXPERIENCE
+              </span>
+
+              <h2>
+                Style that feels
+                <br />
+                <span>like you.</span>
+              </h2>
+
+              <p className="showcase-description">
+                Discover thoughtfully selected styles, timeless
+                essentials and exclusive collections.
+              </p>
+
+              <div className="showcase-features">
+
+                <div className="showcase-feature">
+                  <div className="feature-icon">◇</div>
+                  <div>
+                    <strong>Exclusive Collections</strong>
+                    <p>Explore unique and trending styles.</p>
+                  </div>
+                </div>
+
+                <div className="showcase-feature">
+                  <div className="feature-icon">♧</div>
+                  <div>
+                    <strong>Easy Shopping</strong>
+                    <p>Find your favourites in one place.</p>
+                  </div>
+                </div>
+
+                <div className="showcase-feature">
+                  <div className="feature-icon">♡</div>
+                  <div>
+                    <strong>Your Style, Your Way</strong>
+                    <p>Build a wardrobe that feels personal.</p>
+                  </div>
+                </div>
+
+              </div>
+
+              <div className="showcase-bottom">
+                URBAN THREADS · FIND YOUR STYLE
+              </div>
+            </div>
+
+          </aside>
+
         </div>
-
-        <label>Confirm Password</label>
-
-        <div style={{ display: "flex", marginTop: "8px", marginBottom: "20px" }}>
-          <input
-            type={showConfirmPassword ? "text" : "password"}
-            placeholder="Confirm your password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-            style={{
-              ...inputStyle,
-              flex: 1,
-              minWidth: 0,
-              margin: 0,
-              borderRadius: "6px 0 0 6px",
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={() =>
-              setShowConfirmPassword(!showConfirmPassword)
-            }
-            style={{
-              padding: "0 12px",
-              border: "1px solid #ccc",
-              borderLeft: "none",
-              borderRadius: "0 6px 6px 0",
-              cursor: "pointer",
-            }}
-          >
-            {showConfirmPassword ? "Hide" : "Show"}
-          </button>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            width: "100%",
-            padding: "13px",
-            backgroundColor: "#222",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            fontSize: "16px",
-            cursor: loading ? "not-allowed" : "pointer",
-            opacity: loading ? 0.7 : 1,
-          }}
-        >
-          {loading ? "Creating Account..." : "Create Account"}
-        </button>
-      </form>
-
-      {message && (
-        <p
-          style={{
-            textAlign: "center",
-            marginTop: "15px",
-            color: error ? "red" : "green",
-          }}
-        >
-          {message}
-        </p>
-      )}
-
-      {!error && message && (
-        <p style={{ textAlign: "center" }}>
-          <button
-            onClick={() => navigate("/login")}
-            style={{
-              padding: "8px 16px",
-              backgroundColor: "#222",
-              color: "white",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-            }}
-          >
-            Go to Login
-          </button>
-        </p>
-      )}
-
-      <p style={{ textAlign: "center", marginTop: "20px" }}>
-        Already have an account?{" "}
-        <Link to="/login">Login</Link>
-      </p>
+      </div>
     </div>
   );
 }

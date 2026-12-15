@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import Cookies from "js-cookie";
 import api from "../api";
+import "./login.css";
 
 function Login() {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ function Login() {
     try {
       const response = await api.post("/api/users/login/", {
         username: username.trim(),
-        password: password,
+        password,
       });
 
       Cookies.set("access", response.data.access, { expires: 1 });
@@ -38,7 +39,6 @@ function Login() {
       } else {
         navigate("/products");
       }
-
     } catch (err) {
       Cookies.remove("access");
       Cookies.remove("refresh");
@@ -48,132 +48,180 @@ function Login() {
       const errorMessage = err.response?.data?.detail;
 
       setMessage(
-        errorMessage === "No active account found with the given credentials"
+        errorMessage ===
+          "No active account found with the given credentials"
           ? "Invalid username or password. Please try again."
           : errorMessage || "Login failed. Please try again."
       );
-
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div
-      style={{
-        maxWidth: "420px",
-        margin: "70px auto",
-        padding: "30px",
-        border: "1px solid #ddd",
-        borderRadius: "12px",
-        boxShadow: "0 4px 15px rgba(0,0,0,0.08)",
-        backgroundColor: "white",
-      }}
-    >
-      <h2 style={{ textAlign: "center", marginBottom: "10px" }}>
-        Welcome Back!
-      </h2>
+    <div className="login-page">
+      <div className="login-card">
 
-      <p style={{ textAlign: "center", color: "#666" }}>
-        Login to your Urban Threads account
-      </p>
+        {/* Left Fashion Panel */}
+        <div className="login-fashion-panel">
+          <div className="fashion-overlay"></div>
 
-      <form onSubmit={handleLogin}>
-        <label>Username</label>
+          <div className="fashion-panel-content">
+            <Link to="/products" className="fashion-brand">
+              <span className="brand-hanger">♧</span>
+              <span>Urban Threads</span>
+            </Link>
 
-        <input
-          type="text"
-          placeholder="Enter your username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-          autoComplete="username"
-          style={{
-            display: "block",
-            width: "100%",
-            boxSizing: "border-box",
-            padding: "12px",
-            margin: "8px 0 20px",
-            border: "1px solid #ccc",
-            borderRadius: "6px",
-          }}
-        />
+            <div className="fashion-message">
+              <span className="fashion-small-text">YOUR STYLE. YOUR STORY.</span>
 
-        <label>Password</label>
+              <h1>
+                Style.
+                <br />
+                Shop.
+                <br />
+                Repeat.
+              </h1>
 
-        <div
-          style={{
-            display: "flex",
-            marginTop: "8px",
-            marginBottom: "20px",
-          }}
-        >
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            style={{
-              flex: 1,
-              minWidth: 0,
-              padding: "12px",
-              border: "1px solid #ccc",
-              borderRadius: "6px 0 0 6px",
-            }}
-          />
+              <div className="fashion-underline"></div>
 
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            style={{
-              padding: "0 12px",
-              border: "1px solid #ccc",
-              borderLeft: "none",
-              borderRadius: "0 6px 6px 0",
-              cursor: "pointer",
-            }}
-          >
-            {showPassword ? "Hide" : "Show"}
-          </button>
+              <p>
+                Discover the latest trends, exclusive designer collections
+                and styles that express who you are.
+              </p>
+            </div>
+
+            <div className="fashion-benefits">
+              <div className="benefit-item">
+                <span>✧</span>
+                <p>Latest Trends</p>
+              </div>
+
+              <div className="benefit-item">
+                <span>♡</span>
+                <p>Unique Styles</p>
+              </div>
+
+              <div className="benefit-item">
+                <span>◇</span>
+                <p>Exclusive Designs</p>
+              </div>
+            </div>
+
+            <div className="fashion-footer">
+              DRESS YOUR WAY. FEEL YOUR BEST.
+            </div>
+          </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            width: "100%",
-            padding: "13px",
-            backgroundColor: "#222",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            fontSize: "16px",
-            cursor: loading ? "not-allowed" : "pointer",
-            opacity: loading ? 0.7 : 1,
-          }}
-        >
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </form>
+        {/* Right Login Panel */}
+        <div className="login-form-panel">
+          <div className="login-form-content">
 
-      {message && (
-        <p
-          style={{
-            textAlign: "center",
-            marginTop: "15px",
-            color: error ? "red" : "green",
-          }}
-        >
-          {message}
-        </p>
-      )}
+            <Link to="/products" className="login-brand">
+              <span className="login-brand-icon">♧</span>
+              <span>
+                Urban <strong>Threads</strong>
+              </span>
+            </Link>
 
-      <p style={{ textAlign: "center", marginTop: "20px" }}>
-        Don't have an account?{" "}
-        <Link to="/register">Create an account</Link>
-      </p>
+            <div className="login-heading">
+              <h2>Welcome Back!</h2>
+              <p>Sign in to continue your shopping journey.</p>
+            </div>
+
+            <form onSubmit={handleLogin} className="login-form">
+
+              <div className="login-input-group">
+                <label htmlFor="username">
+                  <span className="input-icon">♙</span>
+                  Username
+                </label>
+
+                <input
+                  id="username"
+                  type="text"
+                  placeholder="Enter your username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  autoComplete="username"
+                />
+              </div>
+
+              <div className="login-input-group">
+                <label htmlFor="password">
+                  <span className="input-icon">♙</span>
+                  Password
+                </label>
+
+                <div className="password-input-wrapper">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                  />
+
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+
+              {message && (
+                <div
+                  className={`login-message ${error ? "login-error" : "login-success"}`}
+                  role="alert"
+                >
+                  <span>{error ? "!" : "✓"}</span>
+                  {message}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="login-submit-btn"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span className="login-spinner"></span>
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    Sign In <span className="login-arrow">→</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="login-divider">
+              <span></span>
+              <p>WELCOME TO YOUR STYLE JOURNEY</p>
+              <span></span>
+            </div>
+
+            <div className="login-register">
+              <p>Don't have an account?</p>
+              <Link to="/register">Create an account</Link>
+            </div>
+
+            <p className="login-bottom-note">
+              By signing in, you agree to shop with style.
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
