@@ -1,12 +1,12 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Products from "./pages/Products";
+import Login from "./pages/login";
+import Register from "./pages/register";
+import Products from "./pages/products";
 import ProductDetails from "./pages/ProductsDetails";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
+import Cart from "./pages/cart";
+import Checkout from "./pages/checkout";
 import MyOrders from "./pages/MyOrders";
 import SellerDashboard from "./pages/SellerDashboard";
 import AddProduct from "./pages/AddProducts";
