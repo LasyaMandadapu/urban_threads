@@ -8,7 +8,7 @@ import ProductDetails from "./pages/ProductsDetails";
 import Cart from "./pages/cart";
 import Checkout from "./pages/checkout";
 import MyOrders from "./pages/MyOrders";
-import SellerDashboard from "./pages/SellerDashboard";
+import SellerDashboard from "./pages/sellerDashboard";
 import AddProduct from "./pages/AddProducts";
 import EditProduct from "./pages/EditProduct";
 
